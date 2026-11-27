@@ -98,11 +98,8 @@ function GitFileView({ path, file, error, commit, onStage, onDiscard }) {
           <div className="gitb-lines">
             {lines.map((l, i) => (
               <div key={i} data-line={i} className={`gitb-line k-${l.kind}`}>
-                {/* One gutter, one number: a context or removed line shows
-                    its old number, an added line its new one — numbers and
-                    code stay in one column, and the +/− mark tells which
-                    side the line belongs to. */}
-                <span className="gitb-ln">{l.old ?? l.new ?? ""}</span>
+                <span className="gitb-ln">{l.old ?? ""}</span>
+                <span className="gitb-ln">{l.new ?? ""}</span>
                 <span className="diff-mark">{l.kind === "add" ? "+" : l.kind === "rem" ? "−" : " "}</span>
                 <span className="gitb-code">{l.text}</span>
               </div>
