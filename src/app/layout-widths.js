@@ -26,7 +26,7 @@
     split: { min: 240, max: 560, wide: 320, narrow: 280 },
     rail: { min: 240, max: 520, wide: 280, narrow: 240 },
     files: { min: 420, max: 1600, wide: 760, narrow: 560 },
-    dock: { min: 240, max: 640, wide: 300, narrow: 260 },
+    dock: { min: 240, max: 1600, wide: 300, narrow: 260 },
   };
 
   const clamp = (v, lo, hi) => Math.max(lo, Math.min(v, hi));
