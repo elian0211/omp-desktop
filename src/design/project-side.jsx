@@ -199,7 +199,16 @@ function ProjectSide({
   const [filterOpen, setFilterOpen] = React.useState(false);
   if (!open) return null;
   return (
-    <div className={`side-panel project-side${group?.path ? " has-card" : ""}`} role="region" aria-label={OMP_TR("Project side")}>
+    <div className={`side-panel project-side${group?.path ? " has-card" : ""}`}
+      role="region" aria-label={OMP_TR("Project side")}
+      /* The browser's default menu is noise here: the panel's own menus (a
+         file row's, the changes tab's) cover what it would offer. Editable
+         fields keep it — cut/copy/paste on a selection is theirs. */
+      onContextMenu={(e) => {
+        const t = e.target;
+        const editable = t.closest?.("input, textarea, [contenteditable=''], [contenteditable='true']");
+        if (!editable) e.preventDefault();
+      }}>
       <ProjectInfoCard group={group} projectLabel={projectLabel} onReveal={onReveal} />
       <_PSideFold id="sessions" title={OMP_TR("Sessions")} open={folds.sessions !== false}
         onToggle={onToggleFold}
