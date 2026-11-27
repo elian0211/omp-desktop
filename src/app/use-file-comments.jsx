@@ -203,7 +203,7 @@ function useFileComments({ bridge, tabId, sessionIds, open, setOpen, project, ed
       targetDone: nonce => setViews(m => _UFC_updateEntry(m, tabId, _UFC_VIEW,
         v => (v.target?.nonce === nonce ? { ...v, target: null } : v))),
     };
-  }, [patchView, folder, tabId, setOpen]);
+  }, [patchView, folder, tabId, setOpen, tree]);
 
   return {
     open, hasFolder: !!folder, repoTree, repoRoot, scope: view.scope,

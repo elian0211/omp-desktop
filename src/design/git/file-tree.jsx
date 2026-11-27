@@ -102,14 +102,18 @@ function GitFileTree({
           // Ignored dirs and nested repositories are directory boundaries:
           // directory styling, no child traversal or fake chevron.
           const leaf = _GT_isLeaf(node);
+          // The changed view shares the expansion set (seeded with every
+          // changed directory on entry); `true` = a browsed commit's
+          // touched-files tree, all open.
+          const open = expanded === true || expanded.has(node.path);
           return (
             <div key={`${node.dir ? "d" : "f"}:${node.path}`} role="treeitem" aria-selected={active}
-              aria-expanded={node.dir && !leaf ? changedOnly || expanded.has(node.path) : undefined}
-              className={`gitb-row ${node.dir ? "dir" : "file"} ${node.dir && (changedOnly || leaf) ? "inert" : ""} ${active ? "active" : ""} ${node.status === "Deleted" ? "deleted" : ""}`}
+              aria-expanded={node.dir && !leaf ? open : undefined}
+              className={`gitb-row ${node.dir ? "dir" : "file"} ${node.dir && leaf ? "inert" : ""} ${active ? "active" : ""} ${node.status === "Deleted" ? "deleted" : ""}`}
               style={{ paddingLeft: 8 + depth * 14 }}
               onClick={() => {
                 if (leaf) { if (!node.dir) onSelect(node.path); }
-                else if (!changedOnly) onToggle(node.path);
+                else onToggle(node.path);
               }}
               onContextMenu={(e) => {
                 if (!onFileContext) return;
@@ -118,7 +122,7 @@ function GitFileTree({
               }}>
               {leaf
                 ? <span className="gitb-row-pad" />
-                : <_GT_Icon name={changedOnly || expanded.has(node.path) ? "chev" : "chevR"} size={11} color="var(--fg-4)" />}
+                : <_GT_Icon name={open ? "chev" : "chevR"} size={11} color="var(--fg-4)" />}
               <span className="gitb-row-name" style={meta ? { color: meta.color } : undefined}>
                 {flat ? node.path : node.name}
               </span>
