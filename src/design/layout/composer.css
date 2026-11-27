@@ -268,9 +268,10 @@
 
 
 /* Live todo plan as one capsule above the composer (chat/plan-pill.jsx).
-   Max-width keeps it a pill even in full-width stages; centred like the
-   composer itself. The expanded list floats upward over the chat like the
-   other dropdowns (thinking/profile), and does not push the transcript. */
+   Width follows the composer's (the row is full width, centred like it);
+   capped at 780px so it stays a pill in wide stages. The expanded list
+   floats upward over the chat like the other dropdowns (thinking/profile),
+   and does not push the transcript. */
 .plan-pill-row {
   position: relative;
   display: flex; justify-content: center;
@@ -279,7 +280,7 @@
 }
 .plan-pill {
   display: flex; align-items: center; gap: 8px;
-  width: 100%; max-width: 860px;
+  width: 100%; max-width: 780px;
   padding: 5px 12px;
   background: color-mix(in oklab, var(--bg-1) 82%, transparent);
   border: 1px solid var(--line);
