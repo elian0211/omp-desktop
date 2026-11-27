@@ -141,7 +141,8 @@
 .gitb-lines { display: inline-block; min-width: 100%; vertical-align: top; }
 .gitb-line {
   display: grid;
-  grid-template-columns: 40px 40px 14px auto;
+  /* One line-number gutter, the +/− mark, then the code. */
+  grid-template-columns: 44px 14px auto;
   align-items: center;
   padding: 0 0 0 4px;
   white-space: pre;
