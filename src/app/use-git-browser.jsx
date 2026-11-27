@@ -38,6 +38,17 @@ function useGitBrowser({ bridge, initialPath, branch, edits }) {
   const [selected, setSelected] = React.useState(initialPath || null);
   const [expanded, setExpanded] = React.useState(() => new Set());
   const [changedOnly, setChangedOnly] = React.useState(false);
+  // Toggling the changed-only view seeds the expansion set with every
+  // changed directory (the default is all open, rows fold from there) —
+  // the files panel's 变更 tab behaves the same.
+  const seedChangedOnly = (on) => {
+    setChangedOnly(on);
+    if (on) setExpanded(v => {
+      const dirs = status.value?.tree
+        ? window.OMP_GIT_BROWSER.changedDirs(status.value.tree) : null;
+      return dirs ? new Set([...v, ...dirs]) : v;
+    });
+  };
   const [allFiles, setAllFiles] = React.useState(false);
   const [filter, setFilter] = React.useState("");
   // A change refetches the log; with `edits`, the working tree too; with
@@ -201,7 +212,7 @@ function useGitBrowser({ bridge, initialPath, branch, edits }) {
     file: shownFile?.value ?? null,
     fileError: shownFile?.error ?? null,
     selected, expanded, changedOnly, allFiles, filter,
-    select: setSelected, toggleDir, setChangedOnly, setAllFiles, setFilter, browse, refresh, stage, discard,
+    select: setSelected, toggleDir, setChangedOnly: seedChangedOnly, setAllFiles, setFilter, browse, refresh, stage, discard,
   };
 }
 

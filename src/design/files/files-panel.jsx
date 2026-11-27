@@ -154,6 +154,53 @@ function _FCP_Menu({ menu, close, onReference, onReveal }) {
   );
 }
 
+/* A plain list menu over the same chrome (fc-menu): the files view's
+   变更-tab menu (expand/collapse, one kind only) uses it. `items` are
+   { key, icon, label, title, disabled, active, onClick }; `active` shows a
+   check mark on the right. Same positioning and dismissal as _FCP_Menu. */
+function ListMenu({ menu, close, items, label }) {
+  window.OMP_I18N.useLocale();
+  const ref = React.useRef(null);
+  const [pos, setPos] = React.useState({ x: menu.x, y: menu.y });
+  React.useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    setPos(_FCP_clampMenu(menu.x, menu.y, r.width, r.height, window.innerWidth, window.innerHeight));
+  }, [menu.x, menu.y]);
+  React.useEffect(() => {
+    const onDown = (e) => { if (ref.current && !ref.current.contains(e.target)) close(); };
+    const onKey = (e) => { if (e.key === "Escape") { e.stopPropagation(); close(); } };
+    const onMove = () => close();
+    document.addEventListener("pointerdown", onDown, true);
+    document.addEventListener("keydown", onKey, true);
+    document.addEventListener("scroll", onMove, true);
+    window.addEventListener("resize", onMove);
+    return () => {
+      document.removeEventListener("pointerdown", onDown, true);
+      document.removeEventListener("keydown", onKey, true);
+      document.removeEventListener("scroll", onMove, true);
+      window.removeEventListener("resize", onMove);
+    };
+  }, [close]);
+  return (
+    <div className="fc-menu" ref={ref} role="menu" aria-label={label} style={{ left: pos.x, top: pos.y }}>
+      {items.map((it) => (it.sep ? <div key={it.key} className="fc-menu-sep" /> :
+        <button key={it.key} type="button" role="menuitem" className="fc-menu-item"
+          disabled={it.disabled} title={it.title}
+          onClick={() => { it.onClick(); close(); }}>
+          <_FCP_Icon name={it.icon} size={12} />
+          <span>{it.label}</span>
+          {it.active && <span className="fc-menu-check"><_FCP_Icon name="check" size={11} /></span>}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+window.FilesMenu = _FCP_Menu;
+window.ListMenu = ListMenu;
+
 function FilesPanel({ ui, canSendNow, onSendNow, onClose, onOpenGit, onReference, onReveal }) {
   const value = ui.file?.value;
   const clip = React.useMemo(() => (value?.kind === "Text" ? _FCP_clip(value.text) : null), [value]);
@@ -201,5 +248,3 @@ function FilesPanel({ ui, canSendNow, onSendNow, onClose, onOpenGit, onReference
 }
 
 window.FilesPanel = FilesPanel;
-// The file row's right-click menu; the Files activity view's tree mounts it.
-window.FilesMenu = _FCP_Menu;

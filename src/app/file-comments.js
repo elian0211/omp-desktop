@@ -203,6 +203,30 @@
     return { name: "", path: "", dir: true, status: null, changed: 0, children };
   }
 
+  /** `root` pruned to the changed files whose `status` is exactly `kind`
+   *  (a `GIT_STATUS_META` name: "Added" | "Modified" | "Deleted") and the
+   *  directories holding them; null when none matches. The directories'
+   *  `changed` counts are recomputed, so the head's "N changed files"
+   *  reflects the filtered list. */
+  function onlyKind(root, kind) {
+    if (!root) return null;
+    const walk = (node) => {
+      const children = [];
+      let changed = 0;
+      for (const c of node.children) {
+        if (!c.dir) {
+          if (c.status === kind) { children.push(c); changed++; }
+          continue;
+        }
+        const kept = walk(c);
+        if (kept) { children.push(kept); changed += kept.changed; }
+      }
+      return children.length ? { ...node, children, changed } : null;
+    };
+    const pruned = walk(root);
+    return pruned ?? { ...root, children: [], changed: 0 };
+  }
+
   /** The file panel's context menu clamped into the viewport: `x`/`y` are
    *  the right-click position, `w`/`h` the menu's measured size. A menu an
    *  edge would clip opens inside that edge (aligned to it, at `0` if the
@@ -219,6 +243,6 @@
     SELECTION_MAX, HEADER, EXPLAIN,
     marksOf, addMark, updateMark, removeMarks, restoreMarks,
     location, selectionText, inlineCode, markText, mergeIntoMessage, chipLabel,
-    isStale, counts, relativeTo, folderTree, onlyFiles, searchRoot, clampMenu,
+    isStale, counts, relativeTo, folderTree, onlyFiles, onlyKind, searchRoot, clampMenu,
   };
 })();

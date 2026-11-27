@@ -181,6 +181,31 @@ check("onlyFiles: the given files and the directories holding them", () => {
   assert.deepEqual(F.onlyFiles(repo, new Set(["nope"])).children, []);
 });
 
+const changes = dir("", [
+  dir("src", [
+    file("src/added.js"), file("src/gone.js"), file("src/kept.js"), file("src/untouched.js"),
+  ]),
+  file("root-add.rs"),
+]);
+const st = (path, kind) => ({ ...path, status: kind });
+changes.children[0].children = [
+  st(file("src/added.js"), "Added"), st(file("src/gone.js"), "Deleted"),
+  st(file("src/kept.js"), "Modified"), file("src/untouched.js"),
+];
+changes.children[1] = st(file("root-add.rs"), "Added");
+
+check("onlyKind: the changed files of one kind, with recounted dir counts", () => {
+  const t = F.onlyKind(changes, "Added");
+  assert.deepEqual(t.children.map((c) => c.path), ["src", "root-add.rs"]);
+  assert.deepEqual(t.children[0].children.map((c) => c.path), ["src/added.js"]);
+  assert.equal(t.children[0].changed, 1);
+  assert.equal(t.changed, 2, "the head's changed count follows the filter");
+  const none = F.onlyKind(changes, "Renamed");
+  assert.deepEqual(none.children, []);
+  assert.equal(none.changed, 0);
+  assert.equal(F.onlyKind(null, "Added"), null);
+});
+
 check("searchRoot: the search's file hits flat under their whole path; folders left out", () => {
   const t = F.searchRoot([
     { path: "src/a.js", name: "a.js", isDir: false },

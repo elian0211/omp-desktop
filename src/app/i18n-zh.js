@@ -1248,5 +1248,16 @@ window.OMP_I18N.add("zh", {
   "Comment in files panel": "在文件面板中注释",
   "Explain or comment lines of this file in the files panel": "在文件面板中解释或注释此文件的行",
   "The project folder could not be placed in its repository's work tree.": "无法确定项目文件夹在其仓库工作树中的位置。",
+  "Expand all": "全部展开",
+  "Collapse all": "全部折叠",
+  "open every changed directory": "展开所有有变更的目录",
+  "fold every changed directory": "折叠所有有变更的目录",
+  "Added only": "只看新增",
+  "Modified only": "只看修改",
+  "Deleted only": "只看删除",
+  "show the added files only": "只显示新增的文件",
+  "show the modified files only": "只显示修改的文件",
+  "show the deleted files only": "只显示删除的文件",
+  "changes view actions": "变更视图操作",
 });
 

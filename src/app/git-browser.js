@@ -37,7 +37,12 @@
       for (const c of node.children) {
         if (!shows(c, changedOnly)) continue;
         rows.push({ node: c, depth });
-        if (c.dir && (changedOnly || expanded.has(c.path))) walk(c, depth + 1);
+        // The changed-only view shares the full tree's expansion set: the
+        // callers seed it with `changedDirs` when the toggle turns on, so
+        // the default is every changed directory open — and a directory
+        // row folds like anywhere else. `true` means every directory open
+        // (a browsed commit's touched-files tree has no expansion state).
+        if (c.dir && (expanded === true || expanded.has(c.path))) walk(c, depth + 1);
       }
     };
     if (root) walk(root, 0);

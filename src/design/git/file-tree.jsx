@@ -1,9 +1,10 @@
 /* git/file-tree.jsx — the git browser's files pane: Rust's tree with git
    status marks, a changed-only filter and a name filter. While a commit is
-   browsed the tree is the files it touched: changed-only is forced on, its
-   toggle hidden and the head names the commit. Changed-only shows every
-   directory open, so a directory row is inert there (the shared expansion
-   set is the full tree's). Row logic is app/git-browser.js
+   browsed the tree is the files it touched: changed-only is forced on and
+   every directory open (no expansion state of its own). The working tree's
+   changed view shares the full tree's expansion set: entering it seeds the
+   set with every changed directory (the default all open), and directory
+   rows fold like anywhere else. Row logic is app/git-browser.js
    (OMP_GIT_BROWSER). `onFileContext` fires for file **and folder** rows
    (node, event) — the Files activity view's menu references folders too.
 
@@ -37,8 +38,10 @@ function GitFileTree({
     // A name filter lists matching files flat: the tree would need every
     // ancestor expanded to show them, and the match is on the whole path.
     if (filter.trim()) return _GT_filterFiles(root, filter, changedOnly).map(node => ({ node, depth: 0, flat: true }));
-    return _GT_flatten(root, expanded, changedOnly);
-  }, [root, expanded, changedOnly, filter, searched]);
+    // A browsed commit's touched files stay all open (no expansion state
+    // of its own); the working tree's changed view shares the expansion set.
+    return _GT_flatten(root, commit ? true : expanded, changedOnly);
+  }, [root, expanded, changedOnly, filter, searched, commit]);
 
   let empty = null;
   if (error) empty = error;

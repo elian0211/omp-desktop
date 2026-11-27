@@ -94,6 +94,8 @@
 .fc-menu-item:hover:not(:disabled) { background: color-mix(in oklab, var(--fg) 8%, transparent); }
 .fc-menu-item:disabled { color: var(--fg-4); cursor: default; }
 .fc-menu-item svg { flex: none; color: var(--fg-3); }
+.fc-menu-check { margin-left: auto; color: var(--accent); }
+.fc-menu-sep { height: 1px; margin: 3px 6px; background: var(--line-soft); }
 .fc-menu-err {
   max-width: 260px; padding: 5px 9px 3px;
   font-size: var(--d-text-xs); color: var(--rose); white-space: normal; overflow-wrap: anywhere;

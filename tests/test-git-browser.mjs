@@ -66,9 +66,13 @@ check("flatten: an expanded dir under a collapsed one is not shown", () =>
   assert.deepEqual(paths(G.flatten(tree, new Set(["src/app"]), false)),
     ["0:docs", "0:src", "0:Cargo.toml", "0:README.md"]));
 
-check("flatten: changedOnly opens every dir and keeps changed files and their dirs only", () =>
-  assert.deepEqual(paths(G.flatten(tree, new Set(), true)),
-    ["0:src", "1:src/app", "2:src/app/a.js", "1:src/main.js", "0:Cargo.toml"]));
+check("flatten: changedOnly keeps changed files and their dirs only, opened per the expansion set", () => {
+  // Callers seed the expansion set with changedDirs on the toggle, so the
+  // default is all open; a folded directory hides its subtree.
+  assert.deepEqual(paths(G.flatten(tree, G.changedDirs(tree), true)),
+    ["0:src", "1:src/app", "2:src/app/a.js", "1:src/main.js", "0:Cargo.toml"]);
+  assert.deepEqual(paths(G.flatten(tree, new Set(), true)), ["0:src", "0:Cargo.toml"]);
+});
 
 check("flatten: a null root has no rows", () =>
   assert.deepEqual(G.flatten(null, new Set(), false), []));

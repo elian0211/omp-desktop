@@ -13,7 +13,7 @@
    Marks and views of a closed tab are dropped; nothing is persisted. */
 
 const _UFC = window.OMP_FILE_COMMENTS;
-const { ancestorDirs: _UFC_ancestors } = window.OMP_GIT_BROWSER;
+const { ancestorDirs: _UFC_ancestors, changedDirs: _UFC_changedDirs } = window.OMP_GIT_BROWSER;
 const { entryOf: _UFC_entryOf, updateEntry: _UFC_updateEntry, pruneEntries: _UFC_prune } = window.OMP_SESSION_UI;
 
 const _UFC_NO_PROJECT = "this tab has no project folder";
@@ -22,6 +22,9 @@ const _UFC_SEARCH_DELAY_MS = 120;
 const _UFC_VIEW = Object.freeze({
     selected: null, target: null, expanded: Object.freeze(new Set()), filter: "",
     changedOnly: false, allFiles: false, commentedOnly: false, scope: "folder",
+    // The changes view's kind filter ("Added" | "Modified" | "Deleted",
+    // null = every change); applied only while `changedOnly`.
+    kind: null,
   });
 let _ufcSeq = 0;
 // Folder names compare without case where the file system does (Windows,
@@ -121,9 +124,14 @@ function useFileComments({ bridge, tabId, sessionIds, open, setOpen, project, ed
   const marks = _UFC.marksOf(marksAll, tabId);
   const counts = React.useMemo(() => _UFC.counts(marks), [marks]);
   const commentedOnly = view.commentedOnly && counts.files > 0;
+  // The changes view's kind filter (右键 the 变更 tab): prune to that one
+  // kind, with the directories' `changed` recounted.
+  const kindTree = React.useMemo(
+    () => (view.changedOnly && view.kind && tree ? _UFC.onlyKind(tree, view.kind) : tree),
+    [view.changedOnly, view.kind, tree]);
   const shownTree = React.useMemo(
-    () => (commentedOnly && tree ? _UFC.onlyFiles(tree, new Set(counts.byPath.keys())) : tree),
-    [commentedOnly, tree, counts]);
+    () => (commentedOnly && kindTree ? _UFC.onlyFiles(kindTree, new Set(counts.byPath.keys())) : kindTree),
+    [commentedOnly, kindTree, counts]);
   const expanded = React.useMemo(
     () => (commentedOnly ? new Set([...counts.byPath.keys()].flatMap(_UFC_ancestors)) : view.expanded),
     [commentedOnly, counts, view.expanded]);
@@ -150,7 +158,25 @@ function useFileComments({ bridge, tabId, sessionIds, open, setOpen, project, ed
       }),
       setFilter: filter => patchView(() => ({ filter })),
       setScope: scope => patchView(() => ({ scope })),
-      setChangedOnly: changedOnly => patchView(() => ({ changedOnly })),
+      setChangedOnly: on => patchView(v => (on && tree
+        ? { changedOnly: on, expanded: new Set([...v.expanded, ..._UFC_changedDirs(tree)]) }
+        : { changedOnly: on })),
+      // The changes tab's right-click menu: expand / collapse every changed
+      // directory (other dirs keep their state).
+      expandChanged: () => patchView(v => (tree
+        ? { expanded: new Set([...v.expanded, ..._UFC_changedDirs(tree)]) }
+        : {})),
+      collapseChanged: () => patchView(v => {
+        if (!tree) return {};
+        const dirs = _UFC_changedDirs(tree);
+        return { expanded: new Set([...v.expanded].filter(p => !dirs.has(p))) };
+      }),
+      // One kind only in the changes view; the same pick again clears it.
+      // Selecting one also enters the changes view.
+      setKind: kind => patchView(v => ({
+        kind: v.kind === kind ? null : kind,
+        changedOnly: true,
+      })),
       setAllFiles: allFiles => patchView(() => ({ allFiles })),
       setCommentedOnly: on => patchView(() => ({ commentedOnly: on })),
       /** Opens the panel on `path` (absolute inside the folder, or relative
@@ -188,7 +214,9 @@ function useFileComments({ bridge, tabId, sessionIds, open, setOpen, project, ed
       : (st?.error ?? null),
     treeLoading: !st,
     truncated: !!st?.value?.truncated,
-    changedCount: tree?.changed ?? 0,
+    // The head's "N changed files" follows the changes view's kind filter.
+    changedCount: (view.changedOnly && view.kind ? kindTree?.changed : tree?.changed) ?? 0,
+    kind: view.kind,
     file: selected && file.key === fileKey ? file : null,
     marks, counts, commentedOnly,
     ...actions,
