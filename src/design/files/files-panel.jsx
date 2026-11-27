@@ -157,17 +157,20 @@ function _FCP_Menu({ menu, close, onReference, onReveal }) {
 /* A plain list menu over the same chrome (fc-menu): the files view's
    变更-tab menu (expand/collapse, one kind only) uses it. `items` are
    { key, icon, label, title, disabled, active, onClick }; `active` shows a
-   check mark on the right. Same positioning and dismissal as _FCP_Menu. */
-function ListMenu({ menu, close, items, label }) {
+   check mark on the right. Same positioning and dismissal as _FCP_Menu;
+   `above` anchors the menu's bottom edge at the given y (a menu opening
+   from a foot button must not cover the button row). */
+function ListMenu({ menu, close, items, label, above = false }) {
   window.OMP_I18N.useLocale();
   const ref = React.useRef(null);
-  const [pos, setPos] = React.useState({ x: menu.x, y: menu.y });
+  const [pos, setPos] = React.useState({ x: menu.x, y: above ? menu.y - 120 : menu.y });
   React.useLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;
     const r = el.getBoundingClientRect();
-    setPos(_FCP_clampMenu(menu.x, menu.y, r.width, r.height, window.innerWidth, window.innerHeight));
-  }, [menu.x, menu.y]);
+    const at = above ? menu.y - r.height : menu.y;
+    setPos(_FCP_clampMenu(menu.x, at, r.width, r.height, window.innerWidth, window.innerHeight));
+  }, [menu.x, menu.y, above]);
   React.useEffect(() => {
     const onDown = (e) => { if (ref.current && !ref.current.contains(e.target)) close(); };
     const onKey = (e) => { if (e.key === "Escape") { e.stopPropagation(); close(); } };

@@ -96,7 +96,9 @@ function FilesView({ ui, onOpen, onReference, onReveal, showFilter = true }) {
                 : (ui.setChangedOnly(false), ui.setScope(tab.id)))}
               onContextMenu={tab.id === "changes" ? (e) => {
                 e.preventDefault();
-                setTabMenu({ x: e.clientX, y: e.clientY });
+                const r = e.currentTarget.getBoundingClientRect();
+                // The menu's bottom edge sits on the button's top edge.
+                setTabMenu({ x: r.left, y: r.top });
               } : undefined}>
               {tab.label}
             </button>
@@ -111,7 +113,7 @@ function FilesView({ ui, onOpen, onReference, onReveal, showFilter = true }) {
         )}
       </div>
       {menu && <_FV_Menu menu={menu} close={closeMenu} onReference={onReference} onReveal={onReveal} />}
-      {tabMenu && <_FV_ListMenu menu={tabMenu} close={closeTabMenu} items={tabMenuItems}
+      {tabMenu && <_FV_ListMenu menu={tabMenu} close={closeTabMenu} items={tabMenuItems} above
         label={OMP_TR("changes view actions")} />}
     </div>
   );
