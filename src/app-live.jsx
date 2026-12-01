@@ -1366,6 +1366,9 @@ function App() {
                     neverFoldActivity={t.neverFoldActivity}
                     hideToolActivity={t.hideToolActivity}
                     showToolCallsUnfolded={t.showToolCallsUnfolded}
+                    olderHistory={olderHistory}
+                    transcriptMax={transcriptMax}
+                    onLoadOlderHistory={handleLoadOlderHistory}
                   />
                   {!stab.active && <PlanPill
                     phases={todoPhases}

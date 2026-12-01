@@ -6,7 +6,7 @@
    minimap-hover cross-highlight (mm-hot) flows through here via the
    `hoveredMsgIdx` prop. */
 
-const { UserBubble: _CV_UserBubble, ToolCard: _CV_ToolCard, AssistantBubble: _CV_AssistantBubble, AskBubble: _CV_AskBubble, RetryRow: _CV_RetryRow, GoalRow: _CV_GoalRow, ApprovalRow: _CV_ApprovalRow, ProcessDetailsGroup: _CV_ProcessDetails, Icon: _CV_Icon, TOOL_META: _CV_TOOL_META } = window;
+const { UserBubble: _CV_UserBubble, ToolCard: _CV_ToolCard, AssistantBubble: _CV_AssistantBubble, AskBubble: _CV_AskBubble, RetryRow: _CV_RetryRow, GoalRow: _CV_GoalRow, ApprovalRow: _CV_ApprovalRow, EarlierHistoryRow: _CV_EarlierHistoryRow, ProcessDetailsGroup: _CV_ProcessDetails, Icon: _CV_Icon, TOOL_META: _CV_TOOL_META } = window;
 const { nextPinned: _CV_nextPinned, shouldRepin: _CV_shouldRepin, afterOutput: _CV_afterOutput } = window.OMP_SCROLL_PIN;
 const { collapseStates: _CV_collapseStates, PREVIEW_LINES: _CV_PREVIEW_LINES } = window.OMP_COLLAPSE;
 const { planTranscriptRows: _CV_planRows, rendersFlat: _CV_rendersFlat } = window.OMP_PROCESS_DETAILS;
@@ -121,7 +121,7 @@ const JobRow = React.memo(function JobRow({ msg, idx, highlighted }) {
 // Process details (OMP_PROCESS_DETAILS): `neverFoldActivity`,
 // `hideToolActivity`, `showToolCallsUnfolded`. `followOutput` / `submitKey`
 // are Chat/Composer tweaks too.
-function ChatView({ messages, planMode, annotations, onAnnotate, hoveredMsgIdx, onAskAnswer, onAskDialogAnswer, onConfirmAsk, onCancelAsk, onGrantApproval, onStopRetry, hasProjectPath, onInspectSubagent, onOpenFile, onPreviewFile, projectRoot, foldModes, collapseAfter, collapseOverrides, onToggleCollapse, followOutput = true, submitKey = "enter", neverFoldActivity = false, hideToolActivity = true, showToolCallsUnfolded = false }) {
+function ChatView({ messages, planMode, annotations, onAnnotate, hoveredMsgIdx, onAskAnswer, onAskDialogAnswer, onAskFormAnswer, onConfirmAsk, onCancelAsk, onGrantApproval, onStopRetry, hasProjectPath, onInspectSubagent, onOpenFile, onPreviewFile, projectRoot, foldModes, collapseAfter, collapseOverrides, onToggleCollapse, followOutput = true, submitKey = "enter", neverFoldActivity = false, hideToolActivity = true, showToolCallsUnfolded = false, olderHistory, transcriptMax = 0, onLoadOlderHistory }) {
   const scrollRef   = React.useRef(null);
   const pinnedRef   = React.useRef(true);   // assume start pinned to bottom
   const prevTopRef  = React.useRef(0);
@@ -287,6 +287,9 @@ function ChatView({ messages, planMode, annotations, onAnnotate, hoveredMsgIdx, 
     <div className="chat-wrap">
       <div className="chat-scroll selectable" ref={scrollRef} onScroll={onScroll}>
         <div className="chat-pad" style={_CV_PAD_STYLE}>
+          {showEarlier && (
+            <_CV_EarlierHistoryRow loading={!!olderHistory.loading} error={olderHistory.error ?? null} onLoad={onLoadOlderHistory} />
+          )}
           {rendered}
           <div style={{ height: 24 }} />
         </div>
