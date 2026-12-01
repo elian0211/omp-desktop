@@ -215,6 +215,8 @@ function ChatView({ messages, planMode, annotations, onAnnotate, hoveredMsgIdx, 
     ...foldModes, after: collapseAfter, overrides: collapseOverrides,
     horizonId: collapseHorizon, hidden,
   }), [messages, foldModes.thinking, foldModes.tool, collapseAfter, collapseOverrides, collapseHorizon]);
+  // Compacted history to load (D8): while some exists and the cap has room.
+  const showEarlier = window.OMP_OLDER_HISTORY.showRow(olderHistory, messages, transcriptMax);
 
   const planOpts = React.useMemo(() => ({
     neverFold: neverFoldActivity,
