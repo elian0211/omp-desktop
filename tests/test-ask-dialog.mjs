@@ -11,8 +11,10 @@ import { dirname, join } from "node:path";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const win  = {};
-// app/i18n.js translates the timeout notes (English without a dictionary).
-for (const f of ["src/app/i18n.js", "src/app/ask-dialog.js"]) {
+// app/i18n.js translates the timeout notes (English without a dictionary);
+// app/html-form.js provides `OMP_HTML_FORM`, which ask-dialog.js reads at
+// call time for form summaries (same late binding as index.html's order).
+for (const f of ["src/app/i18n.js", "src/app/html-form.js", "src/app/ask-dialog.js"]) {
   // eslint-disable-next-line no-new-func
   new Function("window", readFileSync(join(root, f), "utf8"))(win);
 }

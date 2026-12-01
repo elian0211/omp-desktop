@@ -122,7 +122,7 @@ check("the schema's Agent rows are exactly the module's rows plus profiles/goals
   const section = src.slice(src.indexOf('{ id: "agent"'), src.indexOf('{ id: "session"'));
   const types = [...section.matchAll(/custom\("([a-zA-Z]+)"/g)].map(m => m[1]).sort();
   const known = Object.keys({
-    startupProfile: 1, goalContinue: 1,
+    startupProfile: 1, goalContinue: 1, autoCompaction: 1, autoRetry: 1,
     compactionMid: 1, compactionContinue: 1, compactionOrder: 1, memoryBackend: 1, memoryScope: 1,
     memoryRecall: 1, memoryRetain: 1, autolearn: 1, autolearnContinue: 1, retries: 1,
     modelFallback: 1, modelRoles: 1,

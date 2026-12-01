@@ -173,8 +173,8 @@
       { name: "Goals", src: "omp config", rows: [
         custom("goalContinue", "Keep working on a goal", "omp continues an active goal on its own after each turn instead of waiting for you. Costs tokens while unattended.", "goal auto continue"),
       ] },
-      { name: "Compaction", rows: [
-        tweak("autoCompaction", "toggle", "Auto-compact context", "omp summarises older turns when the context fills up. Off: you run `/compact` yourself.", "compaction context window"),
+      { name: "Compaction", src: "omp config", rows: [
+        custom("autoCompaction", "Auto-compact context", "omp summarises older turns when the context fills up. Off: you run `/compact` yourself.", "compaction context window"),
         custom("compactionMid", "Mid-turn compaction", "Lets omp compact mid-turn too when auto-compaction is on. With it off, compaction waits for the turn to end.", "compaction mid turn context window"),
         custom("compactionContinue", "Continue after compaction", "omp keeps working through an active goal after it compacted. Applies while auto-compaction is on.", "compaction continue goal"),
         custom("compactionOrder", "Compaction order", "The methods omp tries, first first. Applies while auto-compaction is on.", "method order remote snapcompact handoff soft shake"),
@@ -189,8 +189,8 @@
         custom("autolearn", "Autolearn", "omp distils reusable knowledge from finished work.", "autolearn learn knowledge"),
         custom("autolearnContinue", "Continue autolearn", "A learned lesson is followed up on its own instead of waiting for you.", "autolearn continue"),
       ] },
-      { name: "Retries", rows: [
-        tweak("autoRetry", "toggle", "Retry failed requests", "omp retries a request the provider refused or dropped, with a retry row you can stop.", "retry error rate limit"),
+      { name: "Retries", src: "omp config", rows: [
+        custom("autoRetry", "Retry failed requests", "omp retries a request the provider refused or dropped, with a retry row you can stop.", "retry error rate limit"),
         custom("retries", "Retry attempts", "How often omp retries a request the provider refused or dropped. Applies while retry failed requests is on.", "retry attempts rate limit"),
         custom("modelFallback", "Fallback model on retry", "The last retries may run a fallback model when the main one keeps failing. Applies while retry failed requests is on.", "retry fallback model"),
       ] },

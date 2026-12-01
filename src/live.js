@@ -4420,6 +4420,19 @@
     setGoalContinuation(profile, enabled) {
       return _invokeResult("goal_continuation_set", { profile, enabled });
     },
+    /** One of omp's own boolean settings for `profile` (src-tauri
+     *  omp_config.rs; `setting` is `autoCompaction` or `autoRetry`, never
+     *  an omp key): `{ok, value}` or `{ok: false, error}` with omp's reason.
+     *  Profile passed explicitly, like `goalContinuation`. */
+    ompSetting(profile, setting) {
+      return _invokeResult("omp_setting_get", { profile, setting });
+    },
+    /** Writes it to omp's config for `profile`; running tabs of that
+     *  profile pick it up without a restart (no RPC frame is sent). Same
+     *  result shape, with the value omp reports afterwards. */
+    setOmpSetting(profile, setting, enabled) {
+      return _invokeResult("omp_setting_set", { profile, setting, enabled });
+    },
     /** omp's Intelligence settings + model roles for `profile`
      *  (src-tauri omp_native_config.rs): `{ok, value}` with the
      *  snapshot, or `{ok: false, error}` with omp's reason. */

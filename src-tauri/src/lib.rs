@@ -31,6 +31,7 @@ pub(crate) mod models_config;
 mod navigation_guard;
 mod notify_sound;
 mod omp_cli;
+mod omp_config;
 mod omp_native_config;
 mod omp_update;
 mod open_tabs;
@@ -1260,6 +1261,37 @@ async fn goal_continuation_set(
     off_ipc(move || goal_config::set(profile.as_deref(), enabled)).await?
 }
 
+/// Whether omp's own config has `setting` (`autoCompaction` /
+/// `autoRetry`) on for `profile` — see `omp_config::get_bool`. `profile` is
+/// resolved like [`goal_continuation_get`]'s, and the webview names a
+/// closed setting, never an omp key.
+///
+/// Runs `async` + `spawn_blocking`: it shells out to `omp config get`.
+#[tauri::command]
+async fn omp_setting_get(
+    profile: Option<String>,
+    setting: omp_config::BoolSetting,
+    store: State<'_, Arc<profiles::ProfileStore>>,
+) -> Result<bool, String> {
+    let profile = store.resolve_owned(profile)?;
+    off_ipc(move || omp_config::get_bool(profile.as_deref(), setting)).await?
+}
+
+/// Turn `setting` on or off in omp's config for `profile` — see
+/// `omp_config::set_bool`. Returns the effective value re-read after the
+/// write. Same profile resolution and `async` + `spawn_blocking` shape as
+/// [`omp_setting_get`].
+#[tauri::command]
+async fn omp_setting_set(
+    profile: Option<String>,
+    setting: omp_config::BoolSetting,
+    enabled: bool,
+    store: State<'_, Arc<profiles::ProfileStore>>,
+) -> Result<bool, String> {
+    let profile = store.resolve_owned(profile)?;
+    off_ipc(move || omp_config::set_bool(profile.as_deref(), setting, enabled)).await?
+}
+
 /// omp's Intelligence settings + model roles for `profile` (memory,
 /// compaction details, retry details — not the desktop RPC toggles for
 /// compaction/retry enabled). See `omp_native_config`.
@@ -2107,6 +2139,8 @@ pub fn run() {
             usage_stats,
             goal_continuation_get,
             goal_continuation_set,
+            omp_setting_get,
+            omp_setting_set,
             intelligence_settings_get,
             intelligence_settings_set,
             models_config_get,
