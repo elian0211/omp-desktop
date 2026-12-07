@@ -214,7 +214,7 @@
   // backfill below and _recordPrompt further down) — hoisted into one
   // object so they can't drift apart the way _recordPrompt's own missing
   // normalization once did.
-  const PROMPT_NORMALIZE = { framingPrefix: FRAMING_PREFIX, skip: [window.APPROVAL_PROMPT] };
+  const PROMPT_NORMALIZE = { framingPrefix: FRAMING_PREFIX, skip: [window.APPROVAL_PROMPT, window.LEGACY_APPROVAL_PROMPT] };
   // Session ids with an omp respawn in flight (`_respawnSession`: a profile
   // switch or an approval-mode restart).
   const _respawning = new Set();
@@ -3080,7 +3080,7 @@
           msgs[idx]     = updated;
           state.messages = msgs;
           activeToolCards.delete(ev.toolCallId);
-          if (ev.toolName === "todo_write") {
+          if (updated.tool === "todo") {
             const phases = ev.result?.details?.phases ?? ev.result?.phases ?? [];
             if (phases.length > 0) {
               state.todoPhases = phases;

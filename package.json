@@ -45,6 +45,7 @@
     "test:matrix-rain": "node tests/test-matrix-rain.mjs",
     "test:backdrops": "node tests/test-backdrops.mjs",
     "test:path-setting": "node tests/test-path-setting.mjs",
+    "test:plan-kanban": "node tests/test-plan-kanban.mjs",
     "test:project-nav": "node tests/test-project-nav.mjs",
     "test:project-appearance": "node tests/test-project-appearance.mjs",
     "test:project-open": "node tests/test-project-open.mjs",

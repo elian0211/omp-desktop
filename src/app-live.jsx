@@ -500,6 +500,11 @@ function App() {
   const ompUpdater = useOmpUpdater({ bridge, autoCheck: t.updateCheck ?? true, skipped: t.skippedOmpUpdate, setTweak });
   const ompSetup = useOmpSetup();
 
+  // Overlays drawn above the chat and the kanban that handle Escape themselves;
+  // file preview, confirm-close and the image lightbox stop Escape in the
+  // window capture phase.
+  const overlayOpen = bridgeOpen || historyOpen || gitOpen || rulesOpen || statsOpen || promptHistoryOpen || updater.open;
+
   // The files panel (app/use-file-comments.jsx): per-tab explain / comment
   // marks on project files, sent with the next message like the browser's
   // annotation chips.
@@ -1356,6 +1361,7 @@ function App() {
                     onInspectSubagent={subagentUi.open}
                     onOpenFile={handleOpenFile}
                     onPreviewFile={handlePreviewFile}
+                    onOpenKanban={handleOpenKanban}
                     projectRoot={gitProject}
                     foldModes={foldModes}
                     collapseAfter={t.collapseAfter}
