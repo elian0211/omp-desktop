@@ -60,6 +60,45 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The files detail panel shows the picked file only — browsing belongs to the project side's Explorer fold. The toolbar's files button is gone (the chord `Ctrl+Shift+M` still opens the detail on the selected file) and the panel's bar has a close button beside the copy button. The file preview and the files panel no longer render a big file all at once: rows build in chunks as you scroll (the 20 000-line cap was a render guard — the text was always read in full), and the "已截断" chip now means "keep scrolling", not "this is all". Their code surfaces follow the theme now: background, line-number gutter and syntax tokens use theme variables (each theme ships its own `--syntax-*` palette) instead of a fixed dark block with one-dark token colours that clashed on the daylight theme.
 - A tool-approval prompt card follows the interface language: its "Allow tool: …" head and the Approve/Deny buttons translate display-only (the answer still carries omp's exact option label), and the ask dialog's timeout notes translate too. The detail lines (command, path, content preview) stay as omp wrote them. Its four buttons (Approve/Deny and the two remember offers) sit on one wrapping line instead of two rows.
 
+## [0.16.1] - 2026-12-06
+
+### Added
+
+- Two more themes, `ivory` (light, neutral off-white with a clay accent) and `charcoal` (dark neutral with the same accent), in Settings → Appearance (#95).
+
+### Fixed
+
+- The primary button's text was unreadable on Daylight while hovered.
+- A custom accent colour now picks readable text for primary buttons and the other accent fills (the current-branch label, annotation markers, ask ticks, the Settings search badges, the phone's steer button) in every theme, instead of keeping the theme's own.
+- With omp 19, which renamed its `todo_write` tool to `todo`, the agent's todo list fills the kanban and shows as a plan in the chat again, and an approved plan asks the agent to use its todo tool; older omp releases keep working (#96).
+- The plan's “open kanban →” button in the chat now opens the kanban. The kanban closes with Escape when nothing is open in front of it, without stopping the running turn, and with a Close button next to Abort while the plan runs. A plan with one or two phases spans the kanban's full width, and its title and phase badge are translated in Chinese (#96).
+- A plan shown in the chat no longer disappears after switching to another tab and back (#96).
+
+## [0.16.0] - 2026-11-29
+
+### Added
+
+- Notification sounds: a short synthesised sound plays when an agent asks you something or finishes a turn, in any tab, with six sounds to pick from and a volume (Settings → Session → Sounds, off by default; “in background” plays only while the window is not focused). Each cue has its own sound or none, and a ▶ button previews it (#91).
+- A conversation opened after omp compacted it (relaunch, reopened tabs, resume from history) can show what the compaction summarized: a row at the top of the chat loads it from the session file, read-only, above the transcript, with a divider for each compaction; a long history loads a page at a time, up to the transcript's 169-entry limit. Settings → Session → “Show compacted history” loads it by itself when a conversation opens (off by default) (#85).
+- Terminal URLs are underlined on hover and open with Cmd+click on macOS or Ctrl+click on Windows/Linux. Localhost links can open in the tab's browser panel; other links use the system browser, as do local links with Shift held; only a complete, visible URL opens (#87).
+
+## [0.15.3] - 2026-11-27
+
+### Changed
+
+- Settings → Agent → “Auto-compact context” and “Retry failed requests” now read and change the profile's config of omp itself (`compaction.enabled` with `compaction.methodOrder`, `retry.enabled`) for the active tab's profile, like “Keep working on a goal” does; the description names the profile and its running tabs pick the change up without a restart. A project's own `.omp/config.yml` is not shown. The desktop no longer sends a per-process `set_auto_compaction` / `set_auto_retry` override to every tab. A desktop-only “off” stored by an earlier version is not carried over: the switches show omp's value.
+
+### Fixed
+
+- A tab waiting for an answer no longer hides its amber dot while it is in the background: the tab dots follow the backend's per-process state for every tab, so a question that opens in another tab shows there before it is opened, and one answered, cancelled or timed out elsewhere clears it. A background tab's dot also shows a turn or background job the frozen snapshot never saw, and a process that exited no longer leaves a stale ask. A frozen retry row ends once the tracker reports a different state, though a run it never saw shows as running rather than retrying. A new question bounces the dock once while the window is not focused — even when another question was answered in the same change, never for a closed tab, and never from a stale snapshot.
+- A background tab that started working after you left it (a phone prompt, a queued message, a background job waking it) is now treated as busy: closing it, quitting and closing the window (with "Ask before closing a working tab" on), installing an update, the PR card's Auto-fix and the branch picker ask or wait instead of killing it. The close and quit confirmations re-read the backend's state first, and with that setting on the window's close is held while any tab is at work even before the window has heard of it (#89).
+- An approval-mode change never kills a working tab: the backend stops a tab only while it is idle, and a busy one restarts under the new mode once it goes idle (including a tab you are dictating in, once the dictation ends). A message sent while the tab's omp is restarting is no longer lost: it is not sent, the composer keeps it, and a note asks to send it again (#89).
+- Settings → Agent → “Auto-compact context” and “Retry failed requests” show omp's actual setting for the profile instead of always starting on, so they no longer contradict a profile config that turns compaction (`compaction.enabled: false` or an empty `compaction.methodOrder`) or retry off (#92).
+- A new tab's thinking pill no longer shows the previous tab's thinking level while the tab has not reported one yet.
+- Credentials in large omp messages are now redacted (#94). omp sends a message of 1 MiB or more as a run of base64 chunks, which reached the event journal and the window unredacted and were put back together only in the webview. The backend now reassembles the run itself, redacts it and journals it once, so approval prompts, auto-approval, the phone view, extension status cards and turn-end widgets see such messages too. A line the desktop cannot parse as JSON (including one nested more than 1024 levels deep), and a chunk run that is broken or cut short, is now dropped instead of being forwarded raw: the window shows no notice, and only a fixed `desktop_frame_error` diagnostic carrying none of the line's content is kept in its place. A line with an unpaired UTF-16 surrogate escape (valid for JavaScript, rejected by the backend's JSON parser) is repaired to U+FFFD, and a message nested deeper than the backend parser's default limit of 128 levels is still parsed; both are handled like any other message.
+- Prompts from omp 19.1+ (the ask tool's HTML forms) are shown and answerable on the desktop and phone (before, the desktop cancelled the form at once, which ended the turn, #86). The form is read with a port of omp's own HTML parser, so the desktop shows exactly omp's fields and option values, and the form's HTML is never inserted into the page. Parsing is bounded: an unreadable or oversized form is refused with the reason shown, so omp never waits on it. A form request that mentions `password` anywhere, including in chunked transport, is replaced by a fixed marker before it is journaled, emitted or sent to the phone, and refused with a note to enter the password in a terminal instead; a form that merely mentions the word is refused too. Omp 19.1's required, number-bounds, length, email and URL rules are checked before Submit; `pattern` is shown but not enforced by the desktop. A failed answer hand-off stays retryable in its own tab, and phone answers are validated against the desktop's form.
+- A form the desktop cannot show (unreadable, over a size limit, or mentioning a password) no longer ends the turn. The desktop answered it with a cancellation, which omp's ask tool reads as the user's Esc, so the whole turn was aborted a few milliseconds after the form arrived. It now replies that it cannot show the form and why: omp fails only that ask call with an error carrying the reason, the agent reads it and asks in plain text, and the turn goes on. The bubble's Retry resends that reply and its summary reads “not shown” instead of “cancelled”. Cancel on a form that was shown still stops the turn, as Esc does in omp. (#86)
+
 ## [0.15.2] - 2026-11-23
 
 ### Changed

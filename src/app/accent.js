@@ -76,7 +76,7 @@
   const TOKEN_NAMES = ["--accent", "--accent-soft", "--accent-glow", "--accent-deep", "--accent-fg", "--accent-deep-fg"];
 
   function applyThemeTokens(root, themeId, accent) {
-    root.classList.remove("theme-aurora", "theme-phosphor", "theme-daylight", "theme-visualstudio", "theme-eyecare");
+    for (const cls of [...root.classList]) if (cls.startsWith("theme-")) root.classList.remove(cls);
     root.classList.add(`theme-${themeId}`);
     for (const name of TOKEN_NAMES) root.style.removeProperty(name);
     const tokens = accent ? accentTokens(accent) : null;
