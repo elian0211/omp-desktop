@@ -503,7 +503,7 @@ function App() {
   // Overlays drawn above the chat and the kanban that handle Escape themselves;
   // file preview, confirm-close and the image lightbox stop Escape in the
   // window capture phase.
-  const overlayOpen = bridgeOpen || historyOpen || gitOpen || rulesOpen || statsOpen || promptHistoryOpen || updater.open;
+  const overlayOpen = bridgeOpen || historyOpen || gitOpen || rulesOpen || promptHistoryOpen || updater.open;
 
   // The files panel (app/use-file-comments.jsx): per-tab explain / comment
   // marks on project files, sent with the next message like the browser's
@@ -680,6 +680,7 @@ function App() {
   const handleGrantApproval = React.useCallback((prompt, scope) => { bridge?.approveAndRemember(prompt, scope); }, [bridge]);
   const handleStopRetry  = () => { prAutomation.pause(); bridge?.stopRetry(); };
   const handleLoadOlderHistory = React.useCallback(() => { bridge?.loadOlderHistory(); }, [bridge]);
+  const handleOpenKanban = React.useCallback(() => setPlanOpen(true), []);
   const handlePickLogin = async (provider) => {
     if (!bridge) return;
     try {
